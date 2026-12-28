@@ -10,7 +10,7 @@ permissions:
   contents: read
 jobs:
   browser:
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.actor == github.repository_owner && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && fromJSON('["self-hosted","Linux","X64","personal-isolated-linux"]') || 'ubuntu-latest' }}
     timeout-minutes: 15
     strategy:
       fail-fast: false
@@ -25,7 +25,6 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-          cache: pip
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -49,10 +48,6 @@ jobs:
           git rev-parse HEAD > /tmp/devintrace-ui-review/source-commit.txt
           printf '%s\n' "$REVIEW_HEAD" > /tmp/devintrace-ui-review/review-head.txt
           python scripts/ui_review.py --axe /tmp/devintrace-a11y/node_modules/axe-core/axe.min.js --baseline .review-baseline --browser ${{ matrix.browser }} --output /tmp/devintrace-ui-review
-      - name: Upload real screenshots and results
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: devintrace-ui-review-${{ matrix.browser }}
-          path: /tmp/devintrace-ui-review
-          retention-days: 14
+      - name: Save screenshots and results locally
+        if: always() && runner.environment == 'self-hosted'
+        run: if test -d /tmp/devintrace-ui-review; then cp -R /tmp/devintrace-ui-review /local-evidence/; fi
