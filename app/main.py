@@ -24,6 +24,7 @@ from app.cases import Registry
 from app.config import Settings
 from app.db import Store
 from app.devin import launch_preflight
+from app.export_csv import runs_csv
 from app.metrics import metrics
 from app.report import build_report
 from app.views import install_views
@@ -177,6 +178,17 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         # ELI5: return JSON as an attachment without adding provider text or executing a job.
         return JSONResponse(
             content=report,
+            headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+        )
+
+    @app.get("/report.csv")
+    def report_csv() -> Response:
+        """Download the run ledger as a spreadsheet-safe CSV."""
+        report = build_report(settings, store, registry)
+        filename = f"devin-remediation-runs-{settings.mode.lower()}.csv"
+        return Response(
+            content=runs_csv(report["jobs"], settings.mode),
+            media_type="text/csv; charset=utf-8",
             headers={"Content-Disposition": f'attachment; filename="{filename}"'},
         )
 

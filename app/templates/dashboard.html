@@ -3,7 +3,7 @@
 {% block content %}
 {# ELI5: the ledger, metrics and handoff line share one read-only report snapshot. #}
 <div class="wrap workspace workbench" data-refresh-root>
-  <div class="page-top"><div><p class="eyebrow">Remediation <span class="muted">/ All cases</span></p><h1>The evidence desk.</h1></div><div class="actions"><button id="refresh" class="button js-only" data-refresh type="button"><span aria-hidden="true">↻</span> Refresh</button><a class="button primary" href="/report.json" download>Export all evidence <span aria-hidden="true">↓</span></a></div></div>
+  <div class="page-top"><div><p class="eyebrow">Remediation <span class="muted">/ All cases</span></p><h1>The evidence desk.</h1></div><div class="actions"><button id="refresh" class="button js-only" data-refresh type="button"><span aria-hidden="true">↻</span> Refresh</button><a class="button" href="/report.csv" download>Runs CSV <span aria-hidden="true">↓</span></a><a class="button primary" href="/report.json" download>Export all evidence <span aria-hidden="true">↓</span></a></div></div>
   <p class="thesis-line">Devin writes the fix. An independent oracle proves it. A human merges.</p>
   {{ mode_banner(report) }}
   <section class="what-intro" aria-labelledby="what-intro-heading">
