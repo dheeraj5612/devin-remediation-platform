@@ -63,7 +63,10 @@ def main() -> None:
                 with urlopen(origin + "/", timeout=1) as response:
                     if response.status == 200:
                         return origin
-            except (URLError, HTTPError, TimeoutError):
+            except HTTPError:
+                # The storage-error fixture answers 503 by design: the server is up.
+                return origin
+            except (URLError, TimeoutError):
                 pass
             if process.poll() is not None:
                 raise RuntimeError(f"Fixture server exited: {scenario}; see server-{offset}.log")
